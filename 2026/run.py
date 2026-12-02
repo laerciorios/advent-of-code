@@ -4,7 +4,8 @@ Usage: python run.py <day> [part] [--test]
 
     python run.py 01          both parts with input.txt
     python run.py 1 2         part 2 only
-    python run.py 1 --test    puzzle example (test-<part>.txt or test.txt)
+    python run.py 1 --test    puzzle examples: the EXAMPLES list in
+                              solution.py, or else test-<part>.txt / test.txt
 """
 
 import importlib.util
@@ -25,6 +26,36 @@ def load_solution(day_dir: Path):
     return module
 
 
+def run_examples(solution, parts: list[int]) -> int:
+    """Run each (input, part 1 answer, part 2 answer) from the solution's EXAMPLES.
+
+    An expected answer of None skips that part for that example.
+    """
+    failed = False
+
+    for number, (raw, *expected) in enumerate(solution.EXAMPLES, start=1):
+        raw = raw.removeprefix("\n")  # lets multi-line examples start on the line after """
+        results = []
+
+        for part in parts:
+            want = expected[part - 1] if part <= len(expected) else None
+            if want is None:
+                results.append(f"Part {part}: -")
+                continue
+
+            # parse again for each part, so one part can't change the other's data
+            got = getattr(solution, f"part{part}")(solution.parse(raw))
+            if got == want:
+                results.append(f"Part {part}: {got} ✓")
+            else:
+                results.append(f"Part {part}: {got} ✗ (expected {want})")
+                failed = True
+
+        print(f"Example {number}  " + "   ".join(results))
+
+    return 1 if failed else 0
+
+
 def main(argv: list[str]) -> int:
     test = "--test" in argv
     args = [arg for arg in argv if arg != "--test"]
@@ -40,6 +71,9 @@ def main(argv: list[str]) -> int:
 
     solution = load_solution(day_dir)
     parts = [int(args[1])] if len(args) == 2 else [1, 2]
+
+    if test and hasattr(solution, "EXAMPLES"):
+        return run_examples(solution, parts)
 
     for part in parts:
         try:
