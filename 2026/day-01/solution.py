@@ -1,22 +1,28 @@
-from collections import Counter
-from math import prod
-
-from utils.input import ints
+from utils.input import lines
 
 
-def parse(raw: str) -> list[int]:
-    return ints(raw)
+def parse(raw):
+	input = lines(raw)
+
+	M = {}
+	for i in input:
+		i_f = i.strip()
+		if i_f:
+			num = int(i_f)
+			if num in M:
+				M[num] += 1
+			else:
+				M[num] = 1
+
+	L = [k for k, _v in sorted(M.items(), key=lambda item: item[1])]
+	return L
 
 
-def by_frequency(nums: list[int]) -> list[int]:
-    """Distinct numbers, from least to most frequent."""
-    counts = Counter(nums)
-    return [n for n, _count in sorted(counts.items(), key=lambda item: item[1])]
+def part1(L):
+	result = L[-1] * L[-2] * L[-3]
+	return result
 
 
-def part1(nums: list[int]) -> int:
-    return prod(by_frequency(nums)[-3:])
-
-
-def part2(nums: list[int]) -> int:
-    return prod(by_frequency(nums)[:3])
+def part2(L):
+	result = L[0] * L[1] * L[2]
+	return result
